@@ -1,0 +1,93 @@
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                                                                           ║
+║                  ✅ NETTOYAGE COMPLET EFFECTUÉ ✅                        ║
+║                                                                           ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+🧹 NETTOYAGE TERMINÉ AVEC SUCCÈS!
+
+═══════════════════════════════════════════════════════════════════════════
+
+✅ CE QUI A ÉTÉ NETTOYÉ
+═══════════════════════════════════════════════════════════════════════════
+
+✅ Comptes utilisateurs:         2 comptes supprimés
+   └─ Service Account
+   └─ Compte de test précédent
+
+✅ Tokens de vérification:       0 tokens (déjà propre)
+
+✅ Sessions utilisateurs:        0 sessions (déjà propre)
+
+✅ Emails dans MailHog:          Tous supprimés
+
+═══════════════════════════════════════════════════════════════════════════
+
+📊 ÉTAT ACTUEL
+═══════════════════════════════════════════════════════════════════════════
+
+Base de données PostgreSQL:  ✅ 0 utilisateur
+MailHog:                     ✅ 0 email
+Application:                 ✅ Fonctionnelle
+
+🎉 Vous repartez sur une base 100% propre!
+
+═══════════════════════════════════════════════════════════════════════════
+
+🧪 PRÊT POUR UN NOUVEAU TEST
+═══════════════════════════════════════════════════════════════════════════
+
+Vous pouvez maintenant:
+
+1️⃣  Créer un nouveau compte sur:
+    http://localhost:3001
+
+2️⃣  L'email de confirmation devrait apparaître dans MailHog:
+    http://localhost:8027
+
+3️⃣  Cliquer sur le lien de confirmation
+
+4️⃣  Se connecter à Documenso
+
+═══════════════════════════════════════════════════════════════════════════
+
+💡 SI VOUS VOULEZ NETTOYER À NOUVEAU
+═══════════════════════════════════════════════════════════════════════════
+
+Utilisez ces commandes:
+
+# Supprimer tous les utilisateurs
+docker exec documenso-validation-db psql -U documenso -d documenso \
+  -c "DELETE FROM \"User\";"
+
+# Supprimer tous les emails de MailHog
+curl -X DELETE http://localhost:8027/api/v1/messages
+
+# Ou réinitialiser complètement la base
+docker compose -f docker-compose.validation.yml down -v
+docker compose -f docker-compose.validation.yml up -d
+
+═══════════════════════════════════════════════════════════════════════════
+
+📚 RAPPEL DE LA CONFIGURATION
+═══════════════════════════════════════════════════════════════════════════
+
+Transport SMTP:    smtp-auth ✅
+MailHog:           http://localhost:8027 ✅
+Application:       http://localhost:3001 ✅
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎯 ACTION SUIVANTE
+═══════════════════════════════════════════════════════════════════════════
+
+👉 CRÉEZ UN NOUVEAU COMPTE MAINTENANT!
+
+L'email de confirmation devrait arriver dans MailHog quelques secondes
+après la création du compte.
+
+═══════════════════════════════════════════════════════════════════════════
+
+🏆 TOUT EST PRÊT POUR UN NOUVEAU TEST!
+
+═══════════════════════════════════════════════════════════════════════════

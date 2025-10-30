@@ -1,0 +1,118 @@
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                                                                           ║
+║              📝 INSTRUCTIONS - Modifier /etc/hosts 📝                    ║
+║                                                                           ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+⚠️ ACTION REQUISE - UNE SEULE FOIS
+═══════════════════════════════════════════════════════════════════════════
+
+Vous devez ajouter une ligne dans votre fichier /etc/hosts pour que
+votre navigateur puisse résoudre host.docker.internal.
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔧 MÉTHODE 1 : Ligne de commande (Recommandée)
+═══════════════════════════════════════════════════════════════════════════
+
+Copiez et exécutez cette commande dans votre terminal :
+
+  sudo sh -c 'echo "127.0.0.1 host.docker.internal" >> /etc/hosts'
+
+Vous devrez entrer votre mot de passe sudo.
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔧 MÉTHODE 2 : Éditeur de texte
+═══════════════════════════════════════════════════════════════════════════
+
+1. Ouvrez le fichier /etc/hosts avec un éditeur :
+
+   sudo nano /etc/hosts
+
+2. Ajoutez cette ligne à la fin du fichier :
+
+   127.0.0.1 host.docker.internal
+
+3. Sauvegardez et fermez (Ctrl+O, Enter, Ctrl+X dans nano)
+
+═══════════════════════════════════════════════════════════════════════════
+
+✅ VÉRIFICATION
+═══════════════════════════════════════════════════════════════════════════
+
+Après avoir ajouté l'entrée, vérifiez qu'elle fonctionne :
+
+  ping -c 1 host.docker.internal
+
+Vous devriez voir :
+
+  PING host.docker.internal (127.0.0.1) ...
+
+Si oui, c'est parfait ! ✅
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎯 ENSUITE
+═══════════════════════════════════════════════════════════════════════════
+
+Une fois /etc/hosts modifié :
+
+1. Ouvrez votre navigateur
+
+2. Accédez à : http://host.docker.internal:3001
+
+3. Connectez-vous à Documenso
+
+4. Testez l'import d'un PDF
+
+5. ✅ Tout devrait fonctionner !
+
+═══════════════════════════════════════════════════════════════════════════
+
+❓ POURQUOI C'EST NÉCESSAIRE
+═══════════════════════════════════════════════════════════════════════════
+
+host.docker.internal est une adresse spéciale Docker :
+
+  - Elle fonctionne automatiquement dans les containers
+  - Elle ne fonctionne PAS automatiquement sur Linux hôte
+  - On doit l'ajouter manuellement à /etc/hosts
+
+Cette modification permet :
+  ✅ Au navigateur de résoudre host.docker.internal
+  ✅ Au container d'accéder à l'hôte (déjà configuré via extra_hosts)
+  ✅ À l'application de fonctionner correctement
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔒 SÉCURITÉ
+═══════════════════════════════════════════════════════════════════════════
+
+Cette modification est sûre :
+  - Elle ne change que la résolution DNS locale
+  - host.docker.internal pointe vers 127.0.0.1 (votre machine)
+  - Aucune connexion externe n'est créée
+  - C'est une pratique standard pour Docker sur Linux
+
+═══════════════════════════════════════════════════════════════════════════
+
+📝 CONTENU À AJOUTER À /etc/hosts
+═══════════════════════════════════════════════════════════════════════════
+
+127.0.0.1 host.docker.internal
+
+═══════════════════════════════════════════════════════════════════════════
+
+🆘 SI VOUS AVEZ DES PROBLÈMES
+═══════════════════════════════════════════════════════════════════════════
+
+Si la modification ne fonctionne pas :
+
+1. Vérifiez que vous avez les droits sudo
+2. Vérifiez qu'il n'y a pas de faute de frappe
+3. Redémarrez votre navigateur après la modification
+4. Testez avec : ping host.docker.internal
+
+═══════════════════════════════════════════════════════════════════════════
+

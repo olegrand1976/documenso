@@ -1,0 +1,106 @@
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                                                                           ║
+║              📋 NOTE SUR LE WORKER DE JOBS - IMPORTANT ✋               ║
+║                                                                           ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+⚠️ IMPORTANT À SAVOIR
+═══════════════════════════════════════════════════════════════════════════
+
+Le script process-pending-jobs.js doit être RECOPIÉ dans le container
+après chaque recréation du container.
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔄 QUAND RECRÉER LE SCRIPT
+═══════════════════════════════════════════════════════════════════════════
+
+Le script est PERDU quand vous faites:
+
+  ❌ docker compose up -d documenso           # Recrée le container
+  ❌ docker compose down                      # Supprime le container
+  ❌ docker compose restart documenso         # Pas perdu, mais...
+
+Si vous recréez le container, vous DEVEZ recopier le script:
+
+  docker cp process-pending-jobs.js documenso-validation-app:/app/
+
+═══════════════════════════════════════════════════════════════════════════
+
+✅ SOLUTION PERMANENTE (Recommandée)
+═══════════════════════════════════════════════════════════════════════════
+
+Pour éviter de recopier le script à chaque fois, ajoutez un volume
+dans docker-compose.validation.yml:
+
+services:
+  documenso:
+    image: documenso/documenso:latest
+    volumes:
+      - ./process-pending-jobs.js:/app/process-pending-jobs.js:ro
+
+Cela monte le script en lecture seule dans le container.
+Il sera toujours présent, même après recréation.
+
+═══════════════════════════════════════════════════════════════════════════
+
+🚀 COMMANDES UTILES
+═══════════════════════════════════════════════════════════════════════════
+
+# Copier le script dans le container
+docker cp process-pending-jobs.js documenso-validation-app:/app/
+
+# Vérifier que le script est présent
+docker exec documenso-validation-app ls -lh /app/process-pending-jobs.js
+
+# Tester le script
+docker exec documenso-validation-app node /app/process-pending-jobs.js
+
+# Démarrer le worker automatique
+./start-job-worker.sh
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔧 WORKFLOW COMPLET
+═══════════════════════════════════════════════════════════════════════════
+
+1. Vous modifiez docker-compose.validation.yml
+2. Vous recréez le container:
+   docker compose -f docker-compose.validation.yml up -d documenso
+
+3. ⚠️ Le script est perdu! Vous devez le recopier:
+   docker cp process-pending-jobs.js documenso-validation-app:/app/
+
+4. Vous pouvez maintenant démarrer le worker:
+   ./start-job-worker.sh
+
+═══════════════════════════════════════════════════════════════════════════
+
+💡 ALTERNATIVE: WORKER NATIF DOCUMENSO
+═══════════════════════════════════════════════════════════════════════════
+
+Documenso a peut-être un worker de jobs intégré dans sa configuration
+de production. Ce script est une solution de contournement pour le
+développement local.
+
+En production, Documenso utilise probablement un système de jobs
+plus robuste (comme BullMQ, agenda.js, ou similaire).
+
+Pour l'instant, ce script manuel fonctionne parfaitement pour le
+développement local.
+
+═══════════════════════════════════════════════════════════════════════════
+
+✅ SCRIPT RECOPIÉ
+═══════════════════════════════════════════════════════════════════════════
+
+Le script a été recopié dans le container.
+Vous pouvez maintenant:
+
+1. Démarrer le worker:
+   ./start-job-worker.sh
+
+2. Créer un compte et vérifier que les emails arrivent
+
+═══════════════════════════════════════════════════════════════════════════
+

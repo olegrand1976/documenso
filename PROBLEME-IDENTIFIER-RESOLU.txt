@@ -1,0 +1,149 @@
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                                                                           ║
+║              🎯 PROBLÈME IDENTIFIER RÉSOLU - TEST MAINTENANT 🎯          ║
+║                                                                           ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+✅ CAUSE DU PROBLÈME IDENTIFIÉE ET CORRIGÉE!
+
+═══════════════════════════════════════════════════════════════════════════
+
+🐛 LE PROBLÈME
+═══════════════════════════════════════════════════════════════════════════
+
+Dans packages/lib/constants/email.ts:
+
+  export const USER_SIGNUP_VERIFICATION_TOKEN_IDENTIFIER = 'confirmation-email';
+
+❌ Mon script utilisait: 'USER_SIGNUP_VERIFICATION'
+✅ Il faut utiliser:     'confirmation-email'
+
+Résultat: L'API cherchait des tokens avec identifier='confirmation-email'
+          mais trouvait des tokens avec identifier='USER_SIGNUP_VERIFICATION'
+          ➡️ Token NOT_FOUND ➡️ Erreur de vérification!
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔧 CE QUI A ÉTÉ CORRIGÉ
+═══════════════════════════════════════════════════════════════════════════
+
+1. ✅ Identifier: 'confirmation-email' (au lieu de 'USER_SIGNUP_VERIFICATION')
+2. ✅ Format URL: /verify-email/{token}
+3. ✅ Token crypto: crypto.randomBytes(20).toString('hex')
+4. ✅ Expiration: 1 heure
+
+═══════════════════════════════════════════════════════════════════════════
+
+🧪 PROCÉDURE DE TEST COMPLÈTE
+═══════════════════════════════════════════════════════════════════════════
+
+Étape 1: Démarrer le Worker
+─────────────────────────────────────────────────────────────────────────
+cd /home/olivier/projets/documentso/documenso
+./start-job-worker.sh
+
+Laissez ce terminal ouvert.
+
+Étape 2: Créer un NOUVEAU Compte
+─────────────────────────────────────────────────────────────────────────
+1. Ouvrir: http://localhost:3001
+2. Cliquer sur "Sign up"
+3. Remplir:
+   - Email: nouveau-test@example.com
+   - Mot de passe: Test1234!
+4. "Create account"
+
+Étape 3: Vérifier l'Email dans MailHog
+─────────────────────────────────────────────────────────────────────────
+1. Ouvrir: http://localhost:8027
+2. Email devrait arriver sous 10 secondes
+3. Ouvrir l'email "Confirm your email for Documenso"
+
+Étape 4: Confirmer l'Email
+─────────────────────────────────────────────────────────────────────────
+1. Cliquer sur le bouton bleu "Confirm Email"
+2. ✅ La vérification devrait RÉUSSIR cette fois!
+3. Vous devriez voir "Your email has been verified!"
+
+Étape 5: Se Connecter
+─────────────────────────────────────────────────────────────────────────
+1. Vous êtes automatiquement connecté après vérification
+   OU
+2. Retournez sur http://localhost:3001 et connectez-vous
+
+═══════════════════════════════════════════════════════════════════════════
+
+✅ RÉSULTAT ATTENDU
+═══════════════════════════════════════════════════════════════════════════
+
+✅ Email reçu dans MailHog
+✅ Lien de confirmation fonctionne
+✅ Page de succès: "Your email has been verified!"
+✅ Connexion automatique ou manuelle réussie
+✅ Accès complet à Documenso
+
+═══════════════════════════════════════════════════════════════════════════
+
+📊 COMPARAISON AVANT/APRÈS
+═══════════════════════════════════════════════════════════════════════════
+
+| Élément    | Avant (❌)                | Après (✅)           |
+|------------|---------------------------|----------------------|
+| Identifier | 'USER_SIGNUP_VERIFICATION'| 'confirmation-email' |
+| URL        | /verify-email?token=...   | /verify-email/{token}|
+| Token      | Math.random()             | crypto.randomBytes() |
+| Expiration | 24h                       | 1h                   |
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎯 BASE NETTOYÉE - PRÊT POUR LE TEST
+═══════════════════════════════════════════════════════════════════════════
+
+✅ Tous les utilisateurs supprimés
+✅ Tous les tokens supprimés
+✅ Tous les emails MailHog supprimés
+✅ Script mis à jour dans le container
+
+Vous pouvez créer un compte complètement neuf!
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔍 VÉRIFICATION POST-TEST (Optionnel)
+═══════════════════════════════════════════════════════════════════════════
+
+# Vérifier le token créé
+docker exec documenso-validation-db psql -U documenso -d documenso \
+  -c "SELECT identifier, token, expires, completed FROM \"VerificationToken\";"
+
+# Doit afficher:
+# identifier='confirmation-email' ← IMPORTANT!
+# completed=false (avant clic)
+# completed=true (après clic)
+
+# Vérifier l'utilisateur
+docker exec documenso-validation-db psql -U documenso -d documenso \
+  -c "SELECT email, \"emailVerified\" FROM \"User\";"
+
+# emailVerified doit être NULL avant clic, puis une date après clic
+
+═══════════════════════════════════════════════════════════════════════════
+
+💡 POURQUOI ÇA VA MARCHER MAINTENANT
+═══════════════════════════════════════════════════════════════════════════
+
+1. Token créé avec identifier='confirmation-email' ✅
+2. API cherche token avec identifier='confirmation-email' ✅
+3. Token trouvé! ✅
+4. Token valide (pas expiré, pas completed) ✅
+5. Vérification réussie! ✅
+6. emailVerified mis à jour ✅
+7. Connexion automatique ✅
+
+═══════════════════════════════════════════════════════════════════════════
+
+🏆 TESTEZ MAINTENANT!
+
+Cette fois-ci, la vérification d'email devrait fonctionner à 100%!
+
+═══════════════════════════════════════════════════════════════════════════
+

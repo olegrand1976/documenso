@@ -1,0 +1,142 @@
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                                                                           ║
+║          🧪 PROCÉDURE DE TEST - EMAIL DE CONFIRMATION CORRIGÉ 🧪         ║
+║                                                                           ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+✅ PROBLÈMES CORRIGÉS!
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔧 CE QUI A ÉTÉ CORRIGÉ
+═══════════════════════════════════════════════════════════════════════════
+
+1. ✅ Identifier correct: 'USER_SIGNUP_VERIFICATION' (au lieu de email)
+2. ✅ Format d'URL correct: /verify-email/{token} (au lieu de ?token=)
+3. ✅ Token généré avec crypto (comme Documenso le fait)
+4. ✅ Expiration à 1 heure (comme Documenso)
+
+═══════════════════════════════════════════════════════════════════════════
+
+🧪 PROCÉDURE DE TEST COMPLÈTE
+═══════════════════════════════════════════════════════════════════════════
+
+Étape 1: Démarrer le Worker
+─────────────────────────────────────────────────────────────────────────
+Dans un terminal:
+  cd /home/olivier/projets/documentso/documenso
+  ./start-job-worker.sh
+
+Laissez ce terminal ouvert pendant le test.
+
+Étape 2: Créer un Nouveau Compte
+─────────────────────────────────────────────────────────────────────────
+1. Ouvrir: http://localhost:3001
+2. Cliquer sur "Sign up"
+3. Remplir le formulaire:
+   - Email: test@example.com (ou n'importe quel email)
+   - Mot de passe: Au choix
+4. Cliquer sur "Create account"
+
+Étape 3: Vérifier l'Email dans MailHog (sous 10 secondes)
+─────────────────────────────────────────────────────────────────────────
+1. Ouvrir: http://localhost:8027
+2. Vous devriez voir l'email "Confirm your email for Documenso"
+3. Cliquer sur l'email pour le lire
+
+Étape 4: Cliquer sur le Lien de Confirmation
+─────────────────────────────────────────────────────────────────────────
+1. Dans l'email ouvert dans MailHog
+2. Cliquer sur le bouton "Confirm Email" bleu
+   OU
+   Copier/coller l'URL dans votre navigateur
+
+3. Vous devriez être redirigé vers une page de succès ✅
+
+Étape 5: Se Connecter
+─────────────────────────────────────────────────────────────────────────
+1. Retourner sur: http://localhost:3001
+2. Se connecter avec votre email et mot de passe
+3. Vous êtes maintenant connecté à Documenso! 🎉
+
+═══════════════════════════════════════════════════════════════════════════
+
+✅ RÉSULTAT ATTENDU
+═══════════════════════════════════════════════════════════════════════════
+
+✅ Email reçu dans MailHog
+✅ Lien de confirmation fonctionne
+✅ Page de confirmation s'affiche
+✅ Connexion réussie
+✅ Accès à Documenso
+
+═══════════════════════════════════════════════════════════════════════════
+
+🐛 SI PROBLÈME PERSISTE
+═══════════════════════════════════════════════════════════════════════════
+
+1. Vérifier que le worker tourne:
+   ps aux | grep "start-job-worker"
+
+2. Vérifier les logs du worker:
+   (Visible dans le terminal où vous avez lancé start-job-worker.sh)
+
+3. Traiter manuellement:
+   docker exec documenso-validation-app node /app/process-pending-jobs.js
+
+4. Vérifier dans MailHog:
+   http://localhost:8027
+
+5. Vérifier le token en base:
+   docker exec documenso-validation-db psql -U documenso -d documenso \
+     -c "SELECT identifier, token, expires, completed FROM \"VerificationToken\";"
+
+═══════════════════════════════════════════════════════════════════════════
+
+💡 COMMANDES UTILES
+═══════════════════════════════════════════════════════════════════════════
+
+# Nettoyer la base pour un nouveau test
+docker exec documenso-validation-db psql -U documenso -d documenso \
+  -c "DELETE FROM \"User\";"
+
+# Nettoyer les emails MailHog
+curl -X DELETE http://localhost:8027/api/v1/messages
+
+# Voir les jobs PENDING
+docker exec documenso-validation-db psql -U documenso -d documenso \
+  -c "SELECT COUNT(*) FROM \"BackgroundJob\" WHERE status = 'PENDING';"
+
+# Traiter les jobs manuellement
+docker exec documenso-validation-app node /app/process-pending-jobs.js
+
+═══════════════════════════════════════════════════════════════════════════
+
+📁 FICHIERS MIS À JOUR
+═══════════════════════════════════════════════════════════════════════════
+
+✅ process-pending-jobs.js    - Script corrigé
+✅ start-job-worker.sh        - Worker automatique
+✅ SOLUTION-EMAILS.md         - Documentation mise à jour
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎯 BASE DE DONNÉES NETTOYÉE
+═══════════════════════════════════════════════════════════════════════════
+
+✅ Tous les utilisateurs supprimés
+✅ Tous les tokens de vérification supprimés
+✅ Tous les emails MailHog supprimés
+✅ Tous les jobs de confirmation supprimés
+
+Vous pouvez maintenant tester avec un compte complètement neuf!
+
+═══════════════════════════════════════════════════════════════════════════
+
+🏆 C'EST PRÊT!
+
+Suivez les étapes ci-dessus pour tester le flux complet de création de
+compte et vérification d'email.
+
+═══════════════════════════════════════════════════════════════════════════
+

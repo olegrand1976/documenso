@@ -1,0 +1,70 @@
+# Ce fichier docker-compose est pour le développement avec rechargement à chaud
+# Il utilise les sources locales et démarre uniquement les services (DB, Mail, S3)
+# L'application Node.js doit être lancée séparément avec `npm run dev`
+
+services:
+  # Base de données PostgreSQL
+  database:
+    image: postgres:15-alpine
+    container_name: documenso-dev-database
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=documenso
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=documenso
+    volumes:
+      - documenso_dev_database:/var/lib/postgresql/data
+    ports:
+      - '54320:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U documenso']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - documenso-dev-network
+
+  # Serveur mail de développement (Inbucket)
+  mailserver:
+    image: inbucket/inbucket:stable
+    container_name: documenso-dev-mailserver
+    restart: unless-stopped
+    ports:
+      - '9000:9000' # Interface web
+      - '2500:2500' # SMTP
+      - '1100:1100' # POP3
+    networks:
+      - documenso-dev-network
+
+  # Stockage S3 compatible (MinIO)
+  minio:
+    image: minio/minio:latest
+    container_name: documenso-dev-minio
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: documenso
+      MINIO_ROOT_PASSWORD: password
+    volumes:
+      - documenso_dev_minio:/data
+    ports:
+      - '9001:9001' # Console web
+      - '9002:9002' # API
+    entrypoint: sh
+    command: -c 'mkdir -p /data/documenso && minio server /data --console-address ":9001" --address ":9002"'
+    healthcheck:
+      test: ['CMD', 'curl', '-f', 'http://localhost:9002/minio/health/live']
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    networks:
+      - documenso-dev-network
+
+volumes:
+  documenso_dev_database:
+    driver: local
+  documenso_dev_minio:
+    driver: local
+
+networks:
+  documenso-dev-network:
+    driver: bridge

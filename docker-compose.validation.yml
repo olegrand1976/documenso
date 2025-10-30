@@ -1,0 +1,65 @@
+services:
+  database:
+    image: postgres:15-alpine
+    container_name: documenso-validation-db
+    environment:
+      - POSTGRES_USER=documenso
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=documenso
+    ports:
+      - '54321:5432'
+    volumes:
+      - documenso_validation_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U documenso']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mailserver:
+    image: mailhog/mailhog:latest
+    container_name: documenso-validation-mailhog
+    ports:
+      - '8027:8025' # Interface web MailHog (8027 externe -> 8025 interne)
+      - '2526:1025' # Port SMTP (2526 externe -> 1025 interne)
+    healthcheck:
+      test: ['CMD', 'wget', '--spider', '-q', 'http://localhost:8025']
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  documenso:
+    image: documenso/documenso:latest
+    container_name: documenso-validation-app
+    depends_on:
+      database:
+        condition: service_healthy
+      mailserver:
+        condition: service_healthy
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+      - 'localhost:host-gateway'
+    environment:
+      - NEXTAUTH_SECRET=validation-secret-12345678901234567890
+      - NEXT_PRIVATE_ENCRYPTION_KEY=CAFEBABE1234567890ABCDEF12345678
+      - NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY=DEADBEEF1234567890ABCDEF12345678
+      - NEXT_PUBLIC_WEBAPP_URL=http://localhost:3001
+      - NEXT_PRIVATE_INTERNAL_WEBAPP_URL=http://localhost:3001
+      - NEXT_PRIVATE_DATABASE_URL=postgresql://documenso:password@database:5432/documenso
+      - NEXT_PRIVATE_DIRECT_DATABASE_URL=postgresql://documenso:password@database:5432/documenso
+      - NEXT_PRIVATE_SMTP_TRANSPORT=smtp-auth
+      - NEXT_PRIVATE_SMTP_HOST=mailserver
+      - NEXT_PRIVATE_SMTP_PORT=1025
+      - NEXT_PRIVATE_SMTP_USERNAME=
+      - NEXT_PRIVATE_SMTP_PASSWORD=
+      - NEXT_PRIVATE_SMTP_FROM_NAME=Documenso
+      - NEXT_PRIVATE_SMTP_FROM_ADDRESS=noreply@documenso.local
+      - NEXT_PRIVATE_SMTP_SECURE=false
+      - NEXT_PRIVATE_SMTP_UNSAFE_IGNORE_TLS=true
+    ports:
+      - '3001:3000'
+    volumes:
+      - ./process-pending-jobs.js:/app/process-pending-jobs.js:ro
+
+volumes:
+  documenso_validation_db:

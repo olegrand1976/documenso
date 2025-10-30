@@ -1,0 +1,96 @@
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                                                                           ║
+║              ⚠️  ACTION URGENTE REQUISE - /etc/hosts ⚠️                 ║
+║                                                                           ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+❌ ERREURS ACTUELLES
+═══════════════════════════════════════════════════════════════════════════
+
+NS_ERROR_UNKNOWN_HOST
+CORS Failed
+NetworkError when attempting to fetch resource
+
+CES ERREURS SIGNIFIENT QUE :
+  ❌ host.docker.internal n'est pas résolvable par votre navigateur
+  ❌ Vous n'avez pas encore modifié /etc/hosts
+
+═══════════════════════════════════════════════════════════════════════════
+
+✅ SOLUTION IMMÉDIATE
+═══════════════════════════════════════════════════════════════════════════
+
+EXÉCUTEZ CETTE COMMANDE MAINTENANT :
+
+  sudo sh -c 'echo "127.0.0.1 host.docker.internal" >> /etc/hosts'
+
+Entrez votre mot de passe sudo quand demandé.
+
+═══════════════════════════════════════════════════════════════════════════
+
+🔍 VÉRIFICATION
+═══════════════════════════════════════════════════════════════════════════
+
+Après avoir exécuté la commande, vérifiez :
+
+  ping -c 1 host.docker.internal
+
+Vous devriez voir :
+
+  PING host.docker.internal (127.0.0.1) ...
+  64 bytes from 127.0.0.1 ...
+
+Si oui, c'est OK ! ✅
+
+═══════════════════════════════════════════════════════════════════════════
+
+🎯 ENSUITE
+═══════════════════════════════════════════════════════════════════════════
+
+1. ✅ Exécutez la commande ci-dessus
+
+2. 🔄 Redémarrez votre navigateur (important!)
+
+3. 🌐 Ouvrez : http://host.docker.internal:3001
+   (PAS localhost:3001, mais host.docker.internal:3001)
+
+4. 🧪 Testez l'envoi à la signature
+
+5. ✅ Ça devrait fonctionner !
+
+═══════════════════════════════════════════════════════════════════════════
+
+⚠️ IMPORTANT
+═══════════════════════════════════════════════════════════════════════════
+
+Vous DEVEZ utiliser : http://host.docker.internal:3001
+Pas : http://localhost:3001
+
+Si vous utilisez localhost:3001, vous aurez toujours les erreurs CORS.
+
+═══════════════════════════════════════════════════════════════════════════
+
+📝 SI VOUS PRÉFÉREZ UN ÉDITEUR
+═══════════════════════════════════════════════════════════════════════════
+
+1. Ouvrez /etc/hosts :
+   sudo nano /etc/hosts
+
+2. Ajoutez à la fin :
+   127.0.0.1 host.docker.internal
+
+3. Sauvegardez : Ctrl+O, Enter, Ctrl+X
+
+═══════════════════════════════════════════════════════════════════════════
+
+✅ APRÈS LA MODIFICATION
+═══════════════════════════════════════════════════════════════════════════
+
+✅ Les erreurs NS_ERROR_UNKNOWN_HOST disparaîtront
+✅ Les erreurs CORS disparaîtront
+✅ L'import PDF fonctionnera
+✅ L'envoi à la signature fonctionnera
+✅ Toutes les fonctionnalités fonctionneront
+
+═══════════════════════════════════════════════════════════════════════════
+
