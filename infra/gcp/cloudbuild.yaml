@@ -1,0 +1,81 @@
+substitutions:
+  _AR_REGION: europe-west1
+  _RUN_REGION: europe-west9
+  _AR_REPO: documenso
+  _SERVICE_ACCOUNT: documenso-run
+  _VPC_CONNECTOR: premedica-connector
+  _CLOUDSQL_INSTANCE: premedica-prod-2025:europe-west9:premedica-db-staging
+  _WEB_SERVICE: documenso-web
+  _CUSTOM_DOMAIN: documenso.ll-it-sc.be
+  _SMTP_HOST: pro1.mail.ovh.net
+  _SMTP_PORT: "587"
+  _SMTP_USER: documenso@ll-it-sc.be
+  _SMTP_FROM_ADDRESS: documenso@ll-it-sc.be
+  _SMTP_FROM_NAME: Documenso
+
+options:
+  machineType: E2_HIGHCPU_32
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  - id: build-web
+    name: gcr.io/kaniko-project/executor:latest
+    args:
+      - --destination=${_AR_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/web:$BUILD_ID
+      - --destination=${_AR_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/web:latest
+      - --cache=true
+      - --snapshotMode=redo
+      - --context=dir://.
+      - --dockerfile=docker/Dockerfile
+
+  - id: deploy-web
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        set -euo pipefail
+        IMAGE="${_AR_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/web:$BUILD_ID"
+        SA="${_SERVICE_ACCOUNT}@$PROJECT_ID.iam.gserviceaccount.com"
+        CONNECTOR="projects/$PROJECT_ID/locations/${_RUN_REGION}/connectors/${_VPC_CONNECTOR}"
+
+        # Écriture du fichier env vars (évite le problème de flag --set-env-vars répété)
+        cat >/tmp/documenso-env.yaml <<EOF
+        NEXT_PUBLIC_WEBAPP_URL: "https://${_CUSTOM_DOMAIN}"
+        NEXT_PRIVATE_INTERNAL_WEBAPP_URL: "http://localhost:3000"
+        NEXT_PUBLIC_UPLOAD_TRANSPORT: "database"
+        NEXT_PRIVATE_SIGNING_TRANSPORT: "local"
+        NEXT_PRIVATE_JOBS_PROVIDER: "local"
+        NEXT_PRIVATE_SMTP_TRANSPORT: "smtp-auth"
+        NEXT_PRIVATE_SMTP_HOST: "${_SMTP_HOST}"
+        NEXT_PRIVATE_SMTP_PORT: "${_SMTP_PORT}"
+        NEXT_PRIVATE_SMTP_USERNAME: "${_SMTP_USER}"
+        NEXT_PRIVATE_SMTP_SECURE: "false"
+        NEXT_PRIVATE_SMTP_FROM_NAME: "${_SMTP_FROM_NAME}"
+        NEXT_PRIVATE_SMTP_FROM_ADDRESS: "${_SMTP_FROM_ADDRESS}"
+        DOCUMENSO_DISABLE_TELEMETRY: "true"
+        EOF
+
+        gcloud run deploy ${_WEB_SERVICE} \
+          --project="$PROJECT_ID" \
+          --image="$$IMAGE" \
+          --region="${_RUN_REGION}" \
+          --service-account="$$SA" \
+          --allow-unauthenticated \
+          --port=3000 \
+          --memory=1Gi \
+          --cpu=1 \
+          --min-instances=0 \
+          --max-instances=5 \
+          --timeout=60 \
+          --cpu-boost \
+          --set-cloudsql-instances="${_CLOUDSQL_INSTANCE}" \
+          --vpc-connector="$$CONNECTOR" \
+          --vpc-egress=private-ranges-only \
+          --env-vars-file=/tmp/documenso-env.yaml \
+          --set-secrets="NEXTAUTH_SECRET=documenso-nextauth-secret:latest,NEXT_PRIVATE_ENCRYPTION_KEY=documenso-encryption-key:latest,NEXT_PRIVATE_ENCRYPTION_SECONDARY_KEY=documenso-encryption-secondary-key:latest,NEXT_PRIVATE_DATABASE_URL=documenso-database-url:latest,NEXT_PRIVATE_DIRECT_DATABASE_URL=documenso-database-url:latest,NEXT_PRIVATE_SMTP_PASSWORD=documenso-smtp-password:latest,NEXT_PRIVATE_SIGNING_LOCAL_FILE_CONTENTS=documenso-signing-cert:latest,NEXT_PRIVATE_SIGNING_PASSPHRASE=documenso-signing-passphrase:latest" \
+          --quiet
+        URL=$$(gcloud run services describe ${_WEB_SERVICE} \
+          --region="${_RUN_REGION}" --format='value(status.url)')
+        echo "$$URL"
+    waitFor: ["build-web"]

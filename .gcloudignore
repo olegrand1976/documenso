@@ -1,0 +1,5 @@
+# gcloudignore — Documenso Cloud Build
+# Ne PAS exclure .gitignore (requis par docker/Dockerfile COPY .gitignore .gitignore)
+.gcloudignore
+.git
+#!include:.gitignore
