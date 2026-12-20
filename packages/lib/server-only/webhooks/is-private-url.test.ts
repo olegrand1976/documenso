@@ -117,4 +117,22 @@ describe('isPrivateUrl', () => {
       expect(isPrivateUrl('')).toBe(false);
     });
   });
+
+  describe('additional reserved ranges', () => {
+    it('should detect 0.0.0.0/8', () => {
+      expect(isPrivateUrl('http://0.0.0.0')).toBe(true);
+      expect(isPrivateUrl('http://0.1.2.3')).toBe(true);
+    });
+
+    it('should detect 100.64.0.0/10 (CGNAT / VPN overlays)', () => {
+      expect(isPrivateUrl('http://100.64.0.1')).toBe(true);
+      expect(isPrivateUrl('http://100.100.100.100')).toBe(true);
+      expect(isPrivateUrl('http://100.127.255.255')).toBe(true);
+    });
+
+    it('should not flag public 100.x addresses outside 100.64.0.0/10', () => {
+      expect(isPrivateUrl('http://100.63.255.255')).toBe(false);
+      expect(isPrivateUrl('http://100.128.0.1')).toBe(false);
+    });
+  });
 });

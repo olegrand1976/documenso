@@ -32,7 +32,8 @@ export const isPrivateUrl = (url: string): boolean => {
       return true;
     }
 
-    if (normalizedHost === '0.0.0.0') {
+    // 0.0.0.0/8 ("this network", reaches the local host on Linux)
+    if (normalizedHost.startsWith('0.')) {
       return true;
     }
 
@@ -65,6 +66,15 @@ export const isPrivateUrl = (url: string): boolean => {
       const second = parseInt(normalizedHost.split('.')[1], 10);
 
       if (second >= 16 && second <= 31) {
+        return true;
+      }
+    }
+
+    // 100.64.0.0/10 (carrier-grade NAT, also used by VPN overlays such as Tailscale)
+    if (normalizedHost.startsWith('100.')) {
+      const second = parseInt(normalizedHost.split('.')[1], 10);
+
+      if (second >= 64 && second <= 127) {
         return true;
       }
     }
